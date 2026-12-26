@@ -1,0 +1,39 @@
+name: Build MoyGrafikApp for Appetize.io
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-simulator-app:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: Install XcodeGen (optional)
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Build Simulator .app and package zip
+        run: |
+          chmod +x ./build_appetize.sh
+          ./build_appetize.sh
+
+      - name: Upload MoyGrafikApp-appetize.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoyGrafikApp-appetize
+          path: MoyGrafikApp-appetize.zip
+          retention-days: 30
